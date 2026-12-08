@@ -12,7 +12,7 @@ import {
 } from "@/lib/countries";
 import { saveTelefone } from "@/lib/onboarding";
 import { integrationErrorText } from "@/lib/integration-errors";
-import { guardarDestinoPosLogin } from "@/lib/pos-login";
+import { esquecerDestinoDoApp, guardarDestinoPosLogin } from "@/lib/pos-login";
 import TurnstileWidget from "@/components/TurnstileWidget";
 import "./auth.css";
 
@@ -44,6 +44,7 @@ function LoginInner() {
   // (`sessao_expirada`) não traz destino e volta para as integrações.
   const destinoParam = searchParams.get("destino");
   useEffect(() => {
+    if (destinoParam !== "app") esquecerDestinoDoApp();
     if (destinoParam) guardarDestinoPosLogin(destinoParam);
     else if (erroParam === "sessao_expirada") guardarDestinoPosLogin("/workspace/integracoes");
   }, [destinoParam, erroParam]);

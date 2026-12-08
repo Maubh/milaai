@@ -30,7 +30,7 @@ test("container: standalone, dev dependencies at build and nonroot runtime", asy
   assert.doesNotMatch(dockerfile, /COPY \. |COPY \.\//);
   assert.deepEqual(
     [...dockerfile.matchAll(/^ARG (\w+)/gm)].map((m) => m[1]),
-    ["NODE_IMAGE", "NEXT_PUBLIC_MILA_WA_E164", "NEXT_PUBLIC_TURNSTILE_SITE_KEY"],
+    ["NODE_IMAGE", "NEXT_PUBLIC_MILA_WA_E164", "NEXT_PUBLIC_TURNSTILE_SITE_KEY", "NEXT_PUBLIC_APP_CONVERSAS_URL"],
   );
   assert.doesNotMatch(dockerfile, /MILA_AUTH_SECRET|MILA_INTERNAL_HMAC_SECRET|TURNSTILE_SECRET_KEY/);
 });
@@ -61,6 +61,8 @@ test("container: separate project, external Eve network, no public ports or Eve 
   for (const name of ["MILA_AUTH_SECRET", "MILA_INTERNAL_HMAC_SECRET", "TURNSTILE_SECRET_KEY", "NEXT_PUBLIC_MILA_WA_E164", "NEXT_PUBLIC_TURNSTILE_SITE_KEY"]) {
     assert.ok(compose.includes(`\${${name}:?`), `${name} must fail closed`);
   }
+  // Optional and public: empty means no app button (urlDoApp in lib/pos-login.ts), never a broken build.
+  assert.ok(compose.includes("NEXT_PUBLIC_APP_CONVERSAS_URL: ${NEXT_PUBLIC_APP_CONVERSAS_URL:-}"));
   assert.equal((compose.match(/restart: unless-stopped/g) ?? []).length, 2);
   assert.equal((compose.match(/stop_grace_period: 45s/g) ?? []).length, 2);
   assert.equal((compose.match(/healthcheck:/g) ?? []).length, 2);

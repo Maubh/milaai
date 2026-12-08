@@ -16,6 +16,8 @@ services:
         NODE_IMAGE: ${MILAAI_NODE_IMAGE:-node:24-trixie-slim}
         NEXT_PUBLIC_MILA_WA_E164: ${NEXT_PUBLIC_MILA_WA_E164:?Preserve the public WhatsApp build value}
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:?Preserve the public Turnstile build value}
+        # Optional: without it the logged-in area shows no app button and the login never returns to the app.
+        NEXT_PUBLIC_APP_CONVERSAS_URL: ${NEXT_PUBLIC_APP_CONVERSAS_URL:-}
     init: true
     restart: unless-stopped
     stop_grace_period: 45s

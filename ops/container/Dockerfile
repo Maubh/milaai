@@ -12,8 +12,10 @@ FROM dependencies AS builder
 # Only public, intentionally browser-visible values may enter the build.
 ARG NEXT_PUBLIC_MILA_WA_E164
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
+ARG NEXT_PUBLIC_APP_CONVERSAS_URL
 ENV NEXT_PUBLIC_MILA_WA_E164=${NEXT_PUBLIC_MILA_WA_E164} \
-    NEXT_PUBLIC_TURNSTILE_SITE_KEY=${NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY=${NEXT_PUBLIC_TURNSTILE_SITE_KEY} \
+    NEXT_PUBLIC_APP_CONVERSAS_URL=${NEXT_PUBLIC_APP_CONVERSAS_URL}
 COPY next-env.d.ts next.config.mjs tsconfig.json middleware.ts tokens.css ./
 COPY app ./app
 COPY components ./components

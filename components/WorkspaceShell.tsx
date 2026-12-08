@@ -13,7 +13,7 @@ import {
   getTelefone,
   getVerifiedWaLink,
 } from "@/lib/onboarding";
-import { urlDoApp } from "@/lib/pos-login";
+import { esquecerDestinoDoApp, urlDoApp } from "@/lib/pos-login";
 import "./workspace-shell.css";
 import "./workspace-v2.css";
 
@@ -323,6 +323,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
       await fetch("/api/auth/logout", { method: "POST", keepalive: true });
     } finally {
       clearOnboarding();
+      esquecerDestinoDoApp();
       router.replace("/login");
     }
   }
@@ -343,7 +344,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
           </div>
           <DeskNav />
           <div className="desk-bar-actions">
-            {appUrl ? <a href={appUrl} className="desk-app">App da mila</a> : null}
+            {appUrl ? <a href={appUrl} className="desk-app">App<span className="desk-app-long"> da mila</span></a> : null}
             <UpdatesBell />
             <WorkspaceAccount name={accountName} store={storeName} initials={initials} loggingOut={loggingOut} onLogout={sair} />
           </div>

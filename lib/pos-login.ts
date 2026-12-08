@@ -83,6 +83,21 @@ export function consumirDestinoPosLogin(alvo?: Armazenamento): string {
 }
 
 /**
+ * Esquece o destino do app de conversas, se for ele o guardado. Chamado quando
+ * o login abre sem `destino=app` e ao sair da conta: quem veio do app e desistiu
+ * não deve ser levada para lá num login normal, mais tarde. Os outros destinos
+ * ficam (o link de assinatura guarda o seu e só depois passa pelo login).
+ */
+export function esquecerDestinoDoApp(alvo?: Armazenamento): void {
+  try {
+    const s = armazenamento(alvo);
+    if (s?.getItem(CHAVE) === DESTINO_APP) s.removeItem(CHAVE);
+  } catch {
+    // storage bloqueado: nada guardado
+  }
+}
+
+/**
  * A mila respondeu sem sessão (cookie vencido ou ausente): guarda para onde a
  * lojista volta e leva ao login, que explica o motivo pelo `erro`.
  */

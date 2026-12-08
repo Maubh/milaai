@@ -267,6 +267,11 @@ a.desk-nav-item[aria-current="page"]:focus-visible { color: var(--color-desk-pil
 }
 .desk-app:hover { background: var(--color-ledger-mineral-hover); }
 .desk-app:focus-visible { outline: 2px solid var(--color-ledger-focus); outline-offset: 3px; }
+/* Celular estreito: só "App", para o logo não ser espremido. */
+@media (max-width: 380px) {
+  .desk-app { padding: 0 var(--space-workspace-sm); }
+  .desk-app-long { display: none; }
+}
 
 /* Conta */
 .desk-account { position: relative; }

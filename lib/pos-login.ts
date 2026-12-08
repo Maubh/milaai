@@ -11,6 +11,12 @@
  *
  * Só destinos desta lista são aceitos: um valor arbitrário no storage viraria
  * redirecionamento aberto.
+ *
+ * O app de conversas (outro subdomínio, servido pelo mila-eve) manda quem não
+ * tem sessão para `/login?destino=app`. A palavra `app` vira o endereço de
+ * `NEXT_PUBLIC_APP_CONVERSAS_URL`, nunca um endereço vindo da URL. Sem a
+ * variável (ou com um endereço fora de `https://*.milaai.com.br`), `app` não
+ * é destino e o login cai no início do workspace.
  */
 const CHAVE = "mila_pos_login";
 const CONECTORES = ["google", "nuvemshop", "olist", "meta", "jueri", "notion"];
@@ -21,6 +27,23 @@ const DESTINOS = new Set([
   ...CONECTORES.map((c) => `/integrations/${c}`),
 ]);
 const PADRAO = "/workspace";
+const DESTINO_APP = "app";
+
+/** Endereço do app de conversas, se configurado e dentro de `https://*.milaai.com.br`. */
+export function urlDoApp(valor: string | undefined = process.env.NEXT_PUBLIC_APP_CONVERSAS_URL): string | null {
+  if (!valor) return null;
+  try {
+    const url = new URL(valor);
+    if (url.protocol !== "https:" || !url.hostname.endsWith(".milaai.com.br")) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+function aceito(destino: string): boolean {
+  return DESTINOS.has(destino) || (destino === DESTINO_APP && urlDoApp() !== null);
+}
 
 type Armazenamento = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -38,7 +61,7 @@ export function destinoPermitido(destino: string | null | undefined): destino is
 }
 
 export function guardarDestinoPosLogin(destino: string, alvo?: Armazenamento): void {
-  if (!DESTINOS.has(destino)) return;
+  if (!aceito(destino)) return;
   try {
     armazenamento(alvo)?.setItem(CHAVE, destino);
   } catch {
@@ -51,6 +74,7 @@ export function consumirDestinoPosLogin(alvo?: Armazenamento): string {
     const s = armazenamento(alvo);
     const destino = s?.getItem(CHAVE) ?? null;
     s?.removeItem(CHAVE);
+    if (destino === DESTINO_APP) return urlDoApp() ?? PADRAO;
     if (destino && DESTINOS.has(destino)) return destino;
   } catch {
     // storage bloqueado

@@ -118,7 +118,10 @@ export default function VerifyPage() {
         waLink: typeof data?.wa_link === "string" ? data.wa_link : undefined,
         plan: typeof data?.plan === "string" ? data.plan : undefined,
       });
-      router.replace(consumirDestinoPosLogin());
+      const destino = consumirDestinoPosLogin();
+      // O app de conversas é outro subdomínio: o router do Next só navega dentro do site.
+      if (destino.startsWith("https://")) window.location.assign(destino);
+      else router.replace(destino);
       // keep enviando=true until navigate unmounts — evita double-submit
       return;
     } catch {

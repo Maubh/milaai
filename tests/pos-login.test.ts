@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { consumirDestinoPosLogin, destinoPermitido, guardarDestinoPosLogin } from "../lib/pos-login.ts";
+import { consumirDestinoPosLogin, destinoPermitido, guardarDestinoPosLogin, urlDoApp } from "../lib/pos-login.ts";
 
 function storageFalso() {
   const m = new Map<string, string>();
@@ -42,4 +42,32 @@ test("pós-login: a área de integrações é destino; caminho livre não", () =
   assert.equal(destinoPermitido("/workspace/integracoes?x=1"), false);
   assert.equal(destinoPermitido("https://exemplo.com"), false);
   assert.equal(destinoPermitido(null), false);
+});
+
+test("pós-login: `destino=app` vira o endereço do app só se ele estiver configurado", () => {
+  const antes = process.env.NEXT_PUBLIC_APP_CONVERSAS_URL;
+  try {
+    delete process.env.NEXT_PUBLIC_APP_CONVERSAS_URL;
+    const s = storageFalso();
+    guardarDestinoPosLogin("app", s);
+    assert.equal(consumirDestinoPosLogin(s), "/workspace", "sem a variável, o app não é destino");
+
+    process.env.NEXT_PUBLIC_APP_CONVERSAS_URL = "https://conversas.milaai.com.br";
+    guardarDestinoPosLogin("app", s);
+    assert.equal(consumirDestinoPosLogin(s), "https://conversas.milaai.com.br/");
+    guardarDestinoPosLogin("https://conversas.milaai.com.br/", s);
+    assert.equal(consumirDestinoPosLogin(s), "/workspace", "o endereço em si nunca é aceito, só a palavra");
+  } finally {
+    if (antes === undefined) delete process.env.NEXT_PUBLIC_APP_CONVERSAS_URL;
+    else process.env.NEXT_PUBLIC_APP_CONVERSAS_URL = antes;
+  }
+});
+
+test("pós-login: endereço do app fora de https://*.milaai.com.br é ignorado", () => {
+  assert.equal(urlDoApp("https://conversas.milaai.com.br"), "https://conversas.milaai.com.br/");
+  assert.equal(urlDoApp(undefined), null);
+  assert.equal(urlDoApp("http://conversas.milaai.com.br"), null, "sem https");
+  assert.equal(urlDoApp("https://milaai.com.br.exemplo.com"), null, "outro domínio");
+  assert.equal(urlDoApp("https://exemplomilaai.com.br"), null, "sufixo sem o ponto");
+  assert.equal(urlDoApp("não é url"), null);
 });

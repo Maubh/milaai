@@ -36,6 +36,8 @@ export async function GET() {
       acesso_pausado: data.acesso_pausado === true,
       display_name: typeof data.display_name === "string" ? data.display_name : null,
       store_name: typeof data.store_name === "string" ? data.store_name : null,
+      // A mila diz se o app de conversas abre para esta loja (fechado por padrão).
+      app_conversas: data.app_conversas === true,
       connected: providers.filter((p) => p.connected).map((p) => p.id),
     },
     { headers: { "Cache-Control": "private, no-store" } },

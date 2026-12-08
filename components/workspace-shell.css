@@ -251,6 +251,23 @@ a.desk-nav-item[aria-current="page"]:focus-visible { color: var(--color-desk-pil
    cobre o campo em uso nem fica sobre o teclado do celular) e volta ao sair. */
 .desk-shell:has(.desk-main :is(input, textarea, select):focus) .desk-chat { visibility: hidden; }
 
+/* Atalho para o app de conversas (só nas lojas do teste) */
+.desk-app {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-desk-round);
+  padding: 0 var(--space-workspace-md);
+  border-radius: var(--radius-desk-pill);
+  background: var(--color-ledger-mineral);
+  color: var(--color-ledger-mineral-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.desk-app:hover { background: var(--color-ledger-mineral-hover); }
+.desk-app:focus-visible { outline: 2px solid var(--color-ledger-focus); outline-offset: 3px; }
+
 /* Conta */
 .desk-account { position: relative; }
 .desk-avatar-button {

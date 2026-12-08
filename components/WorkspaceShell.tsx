@@ -13,6 +13,7 @@ import {
   getTelefone,
   getVerifiedWaLink,
 } from "@/lib/onboarding";
+import { urlDoApp } from "@/lib/pos-login";
 import "./workspace-shell.css";
 import "./workspace-v2.css";
 
@@ -286,6 +287,8 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   const [loggingOut, setLoggingOut] = useState(false);
   const [telefone, setTelefone] = useState("");
   const [waLink, setWaLink] = useState<string | null>(null);
+  // App de conversas: só para a loja em que a mila diz que ele abre (teste fechado).
+  const [appUrl, setAppUrl] = useState<string | null>(null);
   const [hello, setHello] = useState<{ name: string | null; store: string | null }>({
     name: null,
     store: null,
@@ -306,6 +309,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
           name: typeof data.display_name === "string" ? data.display_name : null,
           store: typeof data.store_name === "string" ? data.store_name : null,
         });
+        setAppUrl(data.app_conversas === true ? urlDoApp() : null);
       })
       .catch(() => undefined);
   }, []);
@@ -339,6 +343,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
           </div>
           <DeskNav />
           <div className="desk-bar-actions">
+            {appUrl ? <a href={appUrl} className="desk-app">App da mila</a> : null}
             <UpdatesBell />
             <WorkspaceAccount name={accountName} store={storeName} initials={initials} loggingOut={loggingOut} onLogout={sair} />
           </div>

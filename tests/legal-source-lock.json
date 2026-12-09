@@ -89,7 +89,7 @@
   "site/app/integrations/[app]/page.tsx": "85dcfe9df653454656fa3c857b351b648e111976db0a625f759df2c9e75f65e9",
   "site/app/layout.tsx": "813ab8bb4dca69c6e268fb81b0fe7c4c4283a12f24a47b56781f54dcfbf0da4f",
   "site/app/not-found.tsx": "7d903d8f26d2f6c7e317fb98fa0cd0d5132bc26737b55ba3de1abed886a4211a",
-  "site/app/sair/page.tsx": "cc1839d4c8dc40c504e0742317eeeb45e66b89174c255a32fd6e6bdc11402946",
+  "site/app/sair/page.tsx": "20d76a21771c9309d19f2bb0af9b4f1696d60d408a1e821aa0aa778e5415dfdd",
   "site/app/site-v2.css": "3e5aa3e779992b4d5d52d58c3fe66203d1b612b135d4fee7449698784afc9c98",
   "site/app/site.css": "276948370cd787f0cd31164f0b3417ac5d8b06d8d1d04719cff3c90fcfe0cfb2",
   "site/app/vitrine/[slugLoja]/[slugColecao]/VitrineExpirada.tsx": "82846623e2ccee9bdfa599a5f17491eb8dfb2bf7b0bc592c36b7056300c4f9b2",

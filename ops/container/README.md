@@ -10,7 +10,7 @@ Este fluxo move **somente o Next do projeto milaai**, sem mudar telas, planos, l
 - Rede `milaai_site` entre os dois; somente `site` participa também da rede externa **já existente** `mila-eve_default` e consulta `http://mila-eve:4274`.
 - Hosts deste site: `milaai.com.br`, `www.milaai.com.br`, **`vitrine.milaai.com.br`**. Preservar o Host e `X-Forwarded-Proto` originais no túnel, sem `httpHostHeader` fixo.
 - **Não alterar** `wa.milaai.com.br`, seu túnel, container/rede/configuração/volumes do Eve, nem seus jobs. Não executar `up`, `down`, rebuild ou restart do projeto Eve.
-- **`app.milaai.com.br` é outro projeto na Vercel (`mila-eve`)**, não um alias deste site. Seu root redireciona, mas há API de cron própria. Deixar DNS, aplicação e conta Vercel intactos. Não adicionar app a este túnel nem criar redirect wildcard.
+- **`app.milaai.com.br` não é deste site.** Desde 08/12/2026 ele é servido pelo túnel do Eve (container `mila-eve`, Next da porta 3000, o mesmo de `wa.`), não mais pela Vercel: é o app de conversas, e a raiz redireciona para o site. Não adicionar app a este túnel nem criar redirect wildcard.
 
 A VPS informada tem Node 24, cerca de 5 GB de RAM e 17 GB de disco livres: a topologia de dois processos é pequena, mas o build usa devDependencies e pode ter pico de RAM/CPU. Medir recursos e reservar folga para o Eve antes de construir. Se não houver folga, construir a mesma imagem para a arquitetura da VPS fora dela. Não sacrificar o WhatsApp para um build. Sem preview, blue/green, banco, scheduler ou novo proxy.
 
@@ -45,7 +45,7 @@ O inventário informado da Vercel também contém `ASAAS_API_BASE`, `ASAAS_API_K
 - Middleware faz HTTP → HTTPS **308** somente nos três hosts do site, inclusive assets. Usa `X-Forwarded-Proto` original para não fazer loop na perna HTTP do túnel. Healthcheck por loopback não redireciona. O túnel não deve reescrever esse header nem forçá-lo a `https` para tráfego público HTTP.
 - HSTS preservado exatamente como na Vercel: `max-age=63072000`, sem novos `includeSubDomains` ou `preload`.
 - `/onboarding/connect` → `/login/verify` continua 307; workspace sem sessão continua redirecionando ao login; sanitização de links Markdown continua 308, agora usando origem pública para não vazar `localhost` no standalone. O rewrite existente do host vitrine não muda.
-- Não há `vercel.json`, Vercel Cron ou rota de cron neste site. **O cron Meta legado do host** faz `42 * * * *` POST a `https://app.milaai.com.br/api/meta/catalog/cron-sync` com `x-mila-cron-secret`; essa rota pertence ao outro projeto. Não chamar, copiar, religar ou reendereçar esse cron nesta migração. Não requer `MILA_CRON_SECRET` nem credenciais Meta neste container. A dependência impede declarar a conta Vercel removível ou a migração de todos os serviços concluída.
+- Não há `vercel.json`, Vercel Cron ou rota de cron neste site. **O cron Meta legado do host** faz `42 * * * *` POST a `https://app.milaai.com.br/api/meta/catalog/cron-sync` com `x-mila-cron-secret`; essa rota pertence ao Eve (desde 08/12/2026, o `apps/web` no container `mila-eve` da VPS). Não chamar, copiar, religar ou reendereçar esse cron a partir deste site. Não requer `MILA_CRON_SECRET` nem credenciais Meta neste container.
 
 ## Snapshot revisado, sem commit obrigatório
 
@@ -134,7 +134,7 @@ Depois do smoke, registrar snapshot/tag/digests/manifesto/checklist e atualizar 
 - Falha de release posterior: manter túnel e usar snapshot + tag de imagem **anteriores**, env compatível e o mesmo nome Compose `milaai`. Executar `MILAAI_SITE_IMAGE="$PREVIOUS_IMAGE" docker compose --env-file "$ENV_FILE" -f "$PREVIOUS_RELEASE/ops/container/compose.yml" up -d --no-build site`, com ambos os caminhos absolutos e a tag anterior registrada. O override explícito da imagem evita reutilizar por engano a tag nova do `deploy.env`. Guardar a referência anterior antes da troca. Nunca reconstruir a tag antiga por cima.
 - Se for preciso parar o novo stack após voltar DNS, parar apenas serviços deste projeto por `docker compose ... stop cloudflared site`. Não executar comandos em outros projetos, não remover rede externa nem volumes do Eve. Não usar prune global para liberar espaço: preservar imagens e snapshots de rollback.
 
-Vercel continua fallback do site e continua hospedando o legado `app`; esta entrega **não elimina seu custo/conta**. Decidir retirada de alias/projeto site só em tarefa posterior, após janela de observação e sem interromper app/cron.
+Vercel continua fallback do site; o `app` saiu de lá em 08/12/2026 (agora no túnel do Eve). Esta entrega **não elimina o custo/conta** da Vercel. Decidir retirada de alias/projeto site só em tarefa posterior, após janela de observação e sem interromper app/cron.
 
 ## Verificação local sintética
 

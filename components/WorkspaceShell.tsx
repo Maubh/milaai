@@ -344,7 +344,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
           </div>
           <DeskNav />
           <div className="desk-bar-actions">
-            {appUrl ? <a href={appUrl} className="desk-app">App<span className="desk-app-long"> da mila</span></a> : null}
+            {appUrl ? <a href={appUrl} className="desk-app">App<span className="desk-app-long">{"\u00a0"}da mila</span></a> : null}
             <UpdatesBell />
             <WorkspaceAccount name={accountName} store={storeName} initials={initials} loggingOut={loggingOut} onLogout={sair} />
           </div>

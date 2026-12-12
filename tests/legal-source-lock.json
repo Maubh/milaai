@@ -146,7 +146,7 @@
   "site/components/SiteHeader.tsx": "5e5b6b1f1c2713322aabd3fe4495ed9f2295bdd0099afb405649f6c0d0bf039c",
   "site/components/TurnstileWidget.tsx": "0993c33f3346f02954ac689a761c55c842cc06803b01664d6ea97c51cf6297c7",
   "site/components/UpdatesBell.tsx": "87e880f2c3e1caf88a61188c27a3d4802806dde9fef01b5f9a7db9784f915c38",
-  "site/components/WorkspaceShell.tsx": "e9e6af9392e896dddfc1c5d46b2b061ad654883ed1672417d061cdea7e8d6bc9",
+  "site/components/WorkspaceShell.tsx": "cb446162e46b3a02b3670347667356639f674929e1045406b034e1a48437af83",
   "site/components/WorkspaceSkeleton.tsx": "c33a2c585800823d6b85bcfebf05db8b2aee0d3dcb75a43bc3087c672150dd1e",
   "site/components/integration-row.css": "d19c16e0f03eebda0d7daf1b809c33c8227c917776653cef8d1563325f3ab928",
   "site/components/integrations-beam.css": "62cdeeb0ad5ef1b09ec1d1363ca6fed1ec5bb53c697e7d50121b5ef5772be3e3",

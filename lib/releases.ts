@@ -26,6 +26,28 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.52",
+    date: "2026-12-14",
+    // App de conversas ainda em teste fechado (APP_LOJAS_TESTE no Eve): fica fora do feed até abrir para todas.
+    internal: true,
+    title: "Tarefas e busca do app mais certas",
+    summary: "No app da mila, a tarefa respondida com um painel aparece como feita, e a busca encontra a palavra mesmo se você digitar sem acento.",
+    changes: [
+      {
+        type: "fix",
+        plan: "all",
+        title: "Tarefa respondida com painel fica feita",
+        description: "Quando a equipe respondia o seu pedido só com um painel, a tarefa continuava como \"Fazendo\" e seguia contando como aberta. Agora ela passa para \"Feita\" e mostra o nome do que foi entregue, como \"Painel\".",
+      },
+      {
+        type: "fix",
+        plan: "all",
+        title: "Busca sem acento",
+        description: "A busca do app não encontrava \"números\" se você digitasse \"numeros\". Agora acento não faz diferença: escreva do jeito que for mais rápido e ela acha a conversa ou a colega.",
+      },
+    ],
+  },
+  {
     version: "0.6.51",
     date: "2026-11-23",
     title: "Inativar e excluir peça no Jueri",

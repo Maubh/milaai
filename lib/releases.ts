@@ -28,6 +28,8 @@ export const RELEASES: readonly Release[] = [
   {
     version: "0.6.52",
     date: "2026-12-14",
+    // App de conversas ainda em teste fechado (APP_LOJAS_TESTE no Eve): fica fora do feed até abrir para todas.
+    internal: true,
     title: "Tarefas e busca do app mais certas",
     summary: "No app da mila, a tarefa respondida com um painel aparece como feita, e a busca encontra a palavra mesmo se você digitar sem acento.",
     changes: [

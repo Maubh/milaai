@@ -26,6 +26,28 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.54",
+    date: "2026-12-17",
+    // O app de conversas ainda está em teste fechado.
+    internal: true,
+    title: "Edição de imagens no app da Mila",
+    summary: "Edite fotos e slides de carrossel direto na conversa, com estilos, troca de fundo, remoção de objetos riscando na foto e zoom livre.",
+    changes: [
+      {
+        type: "new",
+        plan: "pro",
+        title: "Edite fotos e slides direto na conversa",
+        description: "Mande uma foto para a Mila melhorar ou toque em qualquer foto e slide para abrir o editor em tela cheia, trocar estilo ou fundo, riscar um objeto para remover, dar zoom por pinça e desfazer ajustes mantendo a original salva.",
+      },
+      {
+        type: "improvement",
+        plan: "all",
+        title: "Conectar aplicativos dentro do app no celular",
+        description: "Toque em Conectar apps nas Conversas ou em Configurações para buscar e abrir os detalhes das integrações dentro da própria Mila antes de autorizar sua conta.",
+      },
+    ],
+  },
+  {
     version: "0.6.53",
     date: "2026-12-17",
     internal: true,

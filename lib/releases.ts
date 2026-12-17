@@ -26,6 +26,21 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.53",
+    date: "2026-12-17",
+    internal: true,
+    title: "Navegação do app da mila no celular",
+    summary: "No navegador do celular, Conversas, Tarefas e Configurações ficam na barra de baixo, ao lado da lupa. No app instalado, a conversa da Mila fica no centro, acima da equipe.",
+    changes: [
+      {
+        type: "improvement",
+        plan: "all",
+        title: "Busca e abas ao alcance do polegar",
+        description: "Toque na lupa na barra de baixo para buscar na equipe e nas conversas. Ao cancelar, você volta para a tela que estava usando.",
+      },
+    ],
+  },
+  {
     version: "0.6.52",
     date: "2026-12-14",
     // App de conversas ainda em teste fechado (APP_LOJAS_TESTE no Eve): fica fora do feed até abrir para todas.

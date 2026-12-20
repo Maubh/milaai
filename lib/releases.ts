@@ -26,6 +26,20 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.55",
+    date: "2026-12-20",
+    title: "A mila sabe o dia e a hora",
+    summary: "Peça para \"segunda que vem\" ou \"daqui a 10 dias\" e a mila calcula a data sozinha, no WhatsApp e no app.",
+    changes: [
+      {
+        type: "improvement",
+        plan: "all",
+        title: "Datas como você fala",
+        description: "A mila agora sabe o dia da semana, a data e a hora de Brasília em cada mensagem. Quando você pede algo para \"amanhã\", \"segunda que vem\" ou \"daqui a 10 dias\", ela calcula a data certa em vez de perguntar o número do dia.",
+      },
+    ],
+  },
+  {
     version: "0.6.54",
     date: "2026-12-17",
     // O app de conversas ainda está em teste fechado.

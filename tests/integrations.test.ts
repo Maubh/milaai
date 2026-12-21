@@ -136,14 +136,16 @@ test("parseSessionCookie: defesas de segurança (revisão Grok 4.7)", () => {
   // 3. Cookie com nome diferente rejeitado estritamente
   assert.equal(parseSessionCookie("attacker_session=tok", "milaai.com.br"), null);
 
-  // 4. Max-Age abusivo tem teto de 14 dias
+  // 4. Max-Age abusivo tem o teto de 60 dias da sessão no Eve
   const hugeAge = parseSessionCookie("mila_session=tok; Max-Age=999999999", "milaai.com.br");
   assert.ok(hugeAge);
-  assert.equal(hugeAge.options.maxAge, 1209600);
+  assert.equal(hugeAge.options.maxAge, 5184000);
+  // O cookie de 60 dias que o Eve manda passa inteiro
+  assert.equal(parseSessionCookie("mila_session=tok; Max-Age=5184000", "milaai.com.br")?.options.maxAge, 5184000);
 });
 
 test("cookie: o nome da sessão é o mesmo dos dois lados", () => {
-  // Divergência aqui = logout que não apaga (sessão órfã por 14 dias).
+  // Divergência aqui = logout que não apaga (sessão órfã até vencer).
   assert.equal(SESSION_COOKIE, "mila_session");
   const header = sessionCookieHeader(sessionCookieOptionsFor("milaai.com.br", 60), "t");
   assert.match(header, new RegExp(`^${SESSION_COOKIE}=`));

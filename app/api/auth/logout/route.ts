@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Logout de verdade: revoga a sessão no serviço de auth E apaga o cookie
- * HttpOnly. Só limpar o localStorage deixava a sessão viva por 14 dias.
+ * HttpOnly. Só limpar o localStorage deixava a sessão viva até vencer.
  */
 export async function POST(req: Request) {
   const blocked = requireSameOrigin(req);

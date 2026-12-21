@@ -26,6 +26,20 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.57",
+    date: "2026-12-21",
+    title: "Você continua conectada enquanto usa a mila",
+    summary: "O login no site não cai mais 14 dias depois de entrar: cada uso renova, e o código só é pedido de novo após 14 dias sem usar ou 60 dias desde o último código.",
+    changes: [
+      {
+        type: "improvement",
+        plan: "all",
+        title: "Login renovado pelo uso",
+        description: "Antes, o login no site caía 14 dias depois de você entrar, mesmo que você usasse todo dia. Agora, cada uso renova o login: você só precisa do código de novo se ficar 14 dias sem entrar, ou depois de 60 dias desde o último código, para proteger a sua loja se o celular se perder.",
+      },
+    ],
+  },
+  {
     version: "0.6.56",
     date: "2026-12-21",
     // O app de conversas ainda está em teste fechado.

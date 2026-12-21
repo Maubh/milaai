@@ -48,8 +48,13 @@ export interface ParsedSessionCookie {
   };
 }
 
-/** Teto da sessão do produto: 14 dias (1.209.600 s). */
-export const MAX_SESSION_AGE = 14 * 86_400;
+/**
+ * Teto do cookie de sessão: 60 dias (5.184.000 s), o teto da sessão desde o
+ * código no Eve (`agent/lib/web_sessions.ts`, 21/12/2026). Lá, a sessão vale
+ * 14 dias sem uso e o uso a renova até os 60; quem decide se ela vale é o
+ * banco do Eve, não a idade do cookie.
+ */
+export const MAX_SESSION_AGE = 60 * 86_400;
 
 /**
  * Converte a string de `Set-Cookie` vinda do auth nas opções seguras para
@@ -61,7 +66,7 @@ export const MAX_SESSION_AGE = 14 * 86_400;
  *   mesmo que o upstream omita ou envie valores relaxados.
  * - Domain só é aceito se coincidir com o domínio de produção permitido
  *   pelo host da requisição (impede domain injection de hosts maliciosos).
- * - Max-Age tem teto estrito de 14 dias (1.209.600 s).
+ * - Max-Age tem teto estrito de 60 dias (5.184.000 s).
  * - Apenas um canal de escrita é usado no Next.js (res.cookies.set).
  */
 export function parseSessionCookie(

@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     //    que o adapter Serverless da Vercel emita o Set-Cookie).
     // 2. Forçar HttpOnly, Secure, SameSite=Lax e Path=/ em código.
     // 3. Rejeitar domain injection (Domain derivado estritamente do host da req).
-    // 4. Max-Age com teto de 14 dias.
+    // 4. Max-Age com teto de 60 dias (o teto da sessão no Eve).
     const hostHeader = req.headers.get("host");
     for (const raw of pickSessionSetCookie(setCookie)) {
       const parsed = parseSessionCookie(raw, hostHeader);

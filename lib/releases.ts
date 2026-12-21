@@ -26,6 +26,22 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.56",
+    date: "2026-12-21",
+    // O app de conversas ainda está em teste fechado.
+    internal: true,
+    title: "Avisos do app viraram cartões animados",
+    summary: "No app da mila, os avisos aparecem como um cartão no topo da tela com barra de tempo; ele sai com um arraste para baixo.",
+    changes: [
+      {
+        type: "improvement",
+        plan: "all",
+        title: "Avisos como cartão animado",
+        description: "Quando algo é feito no app — salvar, editar uma foto ou um erro — o aviso aparece como um cartão no topo da tela, com uma barra que mostra quanto falta para ele sair. Ele some sozinho depois de alguns segundos, ou sai na hora se você arrastar para baixo. Na web e no celular.",
+      },
+    ],
+  },
+  {
     version: "0.6.55",
     date: "2026-12-20",
     title: "A mila sabe o dia e a hora",

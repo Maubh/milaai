@@ -26,6 +26,20 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.58",
+    date: "2026-12-23",
+    title: "Nuvemshop sem pedidos não vira mais erro",
+    summary: "Quando não há pedido ou peça para mostrar na Nuvemshop, a mila diz isso, em vez de falar que a consulta foi recusada.",
+    changes: [
+      {
+        type: "fix",
+        plan: "pro",
+        title: "Consulta vazia na Nuvemshop",
+        description: "Antes, se a sua loja não tinha pedido ou peça com o que você pediu, a mila podia dizer que a Nuvemshop recusou a consulta. Agora ela responde que não encontrou nenhum. Erro de verdade, como uma conexão que caiu, continua sendo avisado.",
+      },
+    ],
+  },
+  {
     version: "0.6.57",
     date: "2026-12-21",
     title: "Você continua conectada enquanto usa a mila",

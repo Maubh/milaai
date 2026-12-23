@@ -26,6 +26,22 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.59",
+    date: "2026-12-23",
+    // O app de conversas ainda está em teste fechado: no site sozinho, nada mudou de visível.
+    internal: true,
+    title: "Entrar num aparelho não derruba o outro",
+    summary: "No app da mila, entrar no site pelo computador não faz você logar de novo no celular (nem o contrário).",
+    changes: [
+      {
+        type: "fix",
+        plan: "all",
+        title: "Login vale em todos os aparelhos",
+        description: "Antes, entrar num aparelho encerrava a sessão nos outros: você voltava à tela de entrar e pedia código de novo, toda hora. Agora cada aparelho fica logado por si — o código só é pedido de novo depois de 14 dias sem usar, ou se você sair de propósito.",
+      },
+    ],
+  },
+  {
     version: "0.6.58",
     date: "2026-12-23",
     title: "Nuvemshop sem pedidos não vira mais erro",

@@ -172,7 +172,8 @@
   .auth-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* No celular, o teclado faz a página subir: a barra sobe junto, em vez de cobrir o número. */
-@media (max-width: 900px) {
-  .site-shell:has(.auth-minimal) .sh { position: static; }
+/* No celular, em pé ou deitado, o teclado faz a página subir: a barra sobe junto, em vez de cobrir o número.
+   Só nas telas do login: este arquivo continua carregado quando ela segue para os termos. */
+@media (max-width: 900px), (max-height: 500px) {
+  .site-shell:has(.auth-minimal-form) .sh { position: static; }
 }

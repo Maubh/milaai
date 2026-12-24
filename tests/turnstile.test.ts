@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { conferirTurnstile } from "../lib/turnstile.ts";
-import { erroDoCaptcha } from "../lib/verify-ui.ts";
+import { avisoDoCaptcha, erroDoCaptcha, FALTA_CONFIRMAR } from "../lib/verify-ui.ts";
 
 const cloudflare = (corpo: unknown, status = 200) => {
   const pedidos: { url: string; corpo: string }[] = [];
@@ -58,10 +58,20 @@ test("anti-robô: a rota confere antes de mandar o código, e as duas telas mand
 
 test("anti-robô: no reenvio, o aviso fica acima dos campos, onde o teclado não cobre", () => {
   const fonte = readFileSync(new URL("../app/(site)/login/verify/page.tsx", import.meta.url), "utf8");
-  assert.match(fonte, /setErro\(FALTA_CONFIRMAR\);[^}]*activeElement\.blur\(\)/);
+  assert.match(fonte, /setErro\(FALTA_CONFIRMAR\);\s*\/\/[^\n]*\n\s*if \(document\.activeElement instanceof HTMLInputElement\) document\.activeElement\.blur\(\);/);
   assert.match(fonte, /setErro\(doCaptcha\)/);
+  assert.equal(fonte.split('id="codigo-erro"').length - 1, 1);
+  assert.match(fonte, /getElementById\("codigo-erro"\)\?\.scrollIntoView/);
   assert.ok(fonte.indexOf('id="codigo-erro"') < fonte.indexOf('className="otp-row"'));
   assert.equal(fonte.split('role="alert"').length - 1, 1);
+});
+
+test("anti-robô: o aviso da confirmação não marca os dígitos como errados", () => {
+  for (const aviso of [FALTA_CONFIRMAR, erroDoCaptcha("captcha_failed"), erroDoCaptcha("captcha_unavailable")]) assert.equal(avisoDoCaptcha(aviso), true);
+  for (const aviso of [null, "Código incorreto. Confira e tente de novo.", "Não foi possível verificar. Tente de novo."]) assert.equal(avisoDoCaptcha(aviso), false);
+  const fonte = readFileSync(new URL("../app/(site)/login/verify/page.tsx", import.meta.url), "utf8");
+  assert.match(fonte, /codigoErrado = Boolean\(erro\) && !avisoDoCaptcha\(erro\)/);
+  assert.match(fonte, /aria-invalid=\{codigoErrado \?/);
 });
 
 test("anti-robô: cada recusa vira um aviso; as outras seguem o caminho delas", () => {

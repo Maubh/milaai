@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getTelefone, markVerified, saveTelefone } from "@/lib/onboarding";
-import { digitarCodigo, erroDoCaptcha, FALTA_CONFIRMAR, SEM_CONVITE, shouldShowMissingPhoneNote } from "@/lib/verify-ui";
+import { avisoDoCaptcha, digitarCodigo, erroDoCaptcha, FALTA_CONFIRMAR, SEM_CONVITE, shouldShowMissingPhoneNote } from "@/lib/verify-ui";
 import { consumirDestinoPosLogin } from "@/lib/pos-login";
 import PedirConvite from "@/components/PedirConvite";
 import TurnstileWidget from "@/components/TurnstileWidget";
@@ -54,6 +54,11 @@ export default function VerifyPage() {
     const id = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
     return () => clearTimeout(id);
   }, [secondsLeft]);
+
+  // Em tela pequena, quem rolou até "Reenviar código" não veria o aviso, que fica acima dos campos.
+  useEffect(() => {
+    if (erro) document.getElementById("codigo-erro")?.scrollIntoView({ block: "nearest" });
+  }, [erro]);
 
   /** Mostra o que mudou e, com os seis dígitos, já verifica: no celular o teclado cobre o botão. */
   function aplicar(next: string[], foco: number) {
@@ -170,7 +175,7 @@ export default function VerifyPage() {
     if (SITE_KEY && !captchaToken) {
       setErro(FALTA_CONFIRMAR);
       // A confirmação fica abaixo do botão: fecha o teclado para ela aparecer.
-      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
       return;
     }
     setReenviando(true);
@@ -210,6 +215,8 @@ export default function VerifyPage() {
       setCaptchaVez((v) => v + 1);
     }
   }
+
+  const codigoErrado = Boolean(erro) && !avisoDoCaptcha(erro);
 
   return (
     <div className="wrap auth-minimal">
@@ -288,7 +295,7 @@ export default function VerifyPage() {
           <legend className={erro ? "sr-only" : undefined}>Seis dígitos do código</legend>
           {/* No lugar do rótulo: abaixo dos campos, o teclado do celular cobria o aviso. */}
           {erro ? (
-            <p id="codigo-erro" role="alert" className="otp-erro">
+            <p id="codigo-erro" role="alert" className="otp-erro" style={{ scrollMarginTop: "1rem" }}>
               {erro === SEM_CONVITE ? <PedirConvite /> : erro}
             </p>
           ) : null}
@@ -303,8 +310,8 @@ export default function VerifyPage() {
                 inputMode="numeric"
                 autoComplete={i === 0 ? "one-time-code" : "off"}
                 aria-label={`Dígito ${i + 1} de 6`}
-                aria-invalid={erro ? true : undefined}
-                aria-describedby={erro ? "codigo-erro" : undefined}
+                aria-invalid={codigoErrado ? true : undefined}
+                aria-describedby={codigoErrado ? "codigo-erro" : undefined}
                 value={d}
                 disabled={!telefone}
                 onChange={(e) => setDigit(i, e.target.value)}

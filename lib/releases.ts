@@ -28,8 +28,8 @@ export const RELEASES: readonly Release[] = [
   {
     version: "0.6.62",
     date: "2026-12-24",
-    title: "Avisos do reenvio do código sempre à vista",
-    summary: "Ao pedir outro código no celular, o aviso não fica mais escondido atrás do teclado.",
+    title: "Avisos do reenvio do código mais fáceis de ver",
+    summary: "Ao pedir outro código no celular, o aviso aparece acima dos campos, e não mais atrás do teclado.",
     changes: [
       {
         type: "fix",

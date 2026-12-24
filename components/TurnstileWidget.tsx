@@ -16,6 +16,7 @@ declare global {
         },
       ) => string;
       reset?: (id?: string) => void;
+      remove?: (id: string) => void;
     };
   }
 }
@@ -28,6 +29,7 @@ interface Props {
 
 export default function TurnstileWidget({ siteKey, onVerify, onExpire }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
+  const idRef = useRef<string | null>(null);
   const onVerifyRef = useRef(onVerify);
   const onExpireRef = useRef(onExpire);
   onVerifyRef.current = onVerify;
@@ -37,7 +39,7 @@ export default function TurnstileWidget({ siteKey, onVerify, onExpire }: Props) 
     const el = boxRef.current;
     if (!el || !window.turnstile || el.dataset.rendered === "1") return;
     el.dataset.rendered = "1";
-    window.turnstile.render(el, {
+    idRef.current = window.turnstile.render(el, {
       sitekey: siteKey,
       callback: (token) => onVerifyRef.current(token),
       "expired-callback": () => onExpireRef.current(),
@@ -47,6 +49,12 @@ export default function TurnstileWidget({ siteKey, onVerify, onExpire }: Props) 
 
   useEffect(() => {
     renderWidget();
+    const el = boxRef.current;
+    return () => {
+      if (idRef.current) window.turnstile?.remove?.(idRef.current);
+      idRef.current = null;
+      if (el) delete el.dataset.rendered;
+    };
   }, [renderWidget]);
 
   return (

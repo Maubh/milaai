@@ -36,6 +36,11 @@ export function digitarCodigo(digits: readonly string[], index: number, raw: str
   }
   const antigo = digits[index];
   if (antigo && nums.length === 2 && nums.includes(antigo)) nums = nums.replace(antigo, "");
+  // O teclado sugeriu o código inteiro com o campo preenchido: o dígito antigo sobra numa das pontas.
+  if (antigo && nums.length === total + 1) {
+    if (nums.startsWith(antigo)) nums = nums.slice(1);
+    else if (nums.endsWith(antigo)) nums = nums.slice(0, -1);
+  }
   const inicio = nums.length >= total ? 0 : index;
   const novos = nums.slice(0, total - inicio);
   for (let i = 0; i < novos.length; i++) next[inicio + i] = novos[i];

@@ -22,6 +22,8 @@ test("código: digitar por cima troca o dígito, dos dois lados do cursor", () =
 test("código: o preenchimento do iPhone, com o código inteiro num campo, ocupa os seis", () => {
   assert.deepEqual(digitarCodigo(vazio(), 0, "246810"), { digits: cod("246810"), foco: 5 });
   assert.deepEqual(digitarCodigo(cod("111111"), 3, "246 810"), { digits: cod("246810"), foco: 5 });
+  // Sem trocar o que havia no campo: antes virava 124681 e já enviava, gastando uma tentativa.
+  for (const junto of ["1246810", "2468101"]) assert.deepEqual(digitarCodigo(cod("1").concat(Array(5).fill("")), 0, junto), { digits: cod("246810"), foco: 5 });
 });
 
 test("código: dois dígitos rápidos num campo vazio seguem para o próximo, sem passar do fim", () => {

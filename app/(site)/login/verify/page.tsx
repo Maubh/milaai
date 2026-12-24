@@ -270,7 +270,7 @@ export default function VerifyPage() {
           <legend className={erro ? "sr-only" : undefined}>Seis dígitos do código</legend>
           {/* No lugar do rótulo: abaixo dos campos, o teclado do celular cobria o aviso. */}
           {erro ? (
-            <p role="alert" className="otp-erro">
+            <p id="codigo-erro" role="alert" className="otp-erro">
               {erro === SEM_CONVITE ? <PedirConvite /> : erro}
             </p>
           ) : null}
@@ -285,6 +285,8 @@ export default function VerifyPage() {
                 inputMode="numeric"
                 autoComplete={i === 0 ? "one-time-code" : "off"}
                 aria-label={`Dígito ${i + 1} de 6`}
+                aria-invalid={erro ? true : undefined}
+                aria-describedby={erro ? "codigo-erro" : undefined}
                 value={d}
                 disabled={!telefone}
                 onChange={(e) => setDigit(i, e.target.value)}

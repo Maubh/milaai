@@ -186,7 +186,7 @@
   "site/lib/pricing.ts": "fdafa3255771efddf706bfbe2b45837df3ad3df93f9daf2d16ae739592418e78",
   "site/lib/provider-status.ts": "d2a060859bd73bd399c131c5f7ae2156da65ce6aa7c7884dffac263b1c5833f4",
   "site/lib/public-site-url.ts": "5ba337ff1c74bdc2ed7ce16614bafb830f61c3b28e830ae9a5e91d24fa604e9f",
-  "site/lib/releases.ts": "2c0156f121f377ed3b25e9476092f4c0239f93a267a12470d8e80abbac81ae99",
+  "site/lib/releases.ts": "929692268cb69e4e7a56bac1732beaa77793cd89329782e828f6cdd20757235b",
   "site/lib/request-origin.ts": "81d1c56f99aef9e123f43e7d74dfec0a9a7601b870a5af1f93e9b5118e9bbcf9",
   "site/lib/server/marca-resposta.ts": "639dbebba30175e8ade21ee9cd95c67523a6d7f81189409351982b78de1d9951",
   "site/lib/server/mila-auth.ts": "b71b131c162dafe724942bc6891580eb8b1c3ce1da7158dc70178b8bcf23e3ee",

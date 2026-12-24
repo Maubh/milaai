@@ -35,7 +35,7 @@ export const RELEASES: readonly Release[] = [
         type: "fix",
         plan: "pro",
         title: "Olist conectada por mais tempo",
-        description: "O acesso à Olist vence em poucas horas. Agora a mila renova antes disso, mesmo nos dias em que você não usa. Se a Olist recusar o acesso, a mila avisa e pede para você conectar de novo.",
+        description: "O acesso à Olist vence em poucas horas. Agora a mila renova antes disso, mesmo nos dias em que você não usa. Se mesmo assim a Olist recusar o acesso, a mila pede para você conectar de novo quando for usar.",
       },
     ],
   },

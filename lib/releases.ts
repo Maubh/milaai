@@ -44,6 +44,12 @@ export const RELEASES: readonly Release[] = [
         description: "Ao digitar o sexto número do código, a mila já confere, sem precisar tocar no botão. E o teclado do celular não cobre mais o botão de continuar.",
       },
       {
+        type: "fix",
+        plan: "all",
+        title: "O campo do número aparece inteiro",
+        description: "No celular, a barra do topo ficava por cima do campo enquanto você digitava o WhatsApp. Agora ela sobe junto com a página.",
+      },
+      {
         type: "improvement",
         plan: "all",
         title: "Onde pedir o convite",

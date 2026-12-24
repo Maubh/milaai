@@ -199,13 +199,10 @@ try {
 
   expectStatus(await request("/api/session"), 401);
   assert.equal(seen.length, 0);
-  const turnstile = await post("/api/turnstile", { token: "synthetic-invalid-token" });
-  expectStatus(turnstile, 500); // no secret: fail closed, no Cloudflare request
-  assert.deepEqual(await turnstile.json(), { ok: false });
-
-  const start = await post("/api/auth/otp/start", { phone });
-  expectStatus(start, 200);
-  assert.equal((await safeJson(start)).ok, true);
+  const start = await post("/api/auth/otp/start", { phone, captcha: "synthetic-invalid-token" });
+  expectStatus(start, 500); // no secret: fail closed, no Cloudflare request and no code sent
+  assert.deepEqual(await start.json(), { ok: false, detail: "captcha_unavailable" });
+  assert.equal(seen.length, 0);
   const verify = await post("/api/auth/otp/verify", { phone, code: "123456" });
   expectStatus(verify, 200);
   assert.equal((await safeJson(verify)).ok, true);

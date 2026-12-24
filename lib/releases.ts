@@ -26,6 +26,20 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.61",
+    date: "2026-12-24",
+    title: "Pedir outro código ficou mais protegido",
+    summary: "O código de acesso só é enviado depois da verificação anti-robô, também quando você pede outro.",
+    changes: [
+      {
+        type: "improvement",
+        plan: "all",
+        title: "Verificação também ao reenviar o código",
+        description: "Quando você pede outro código, a tela confirma que você não é um robô, como já fazia no primeiro. Assim ninguém consegue disparar códigos para o seu WhatsApp por fora do site.",
+      },
+    ],
+  },
+  {
     version: "0.6.60",
     date: "2026-12-23",
     title: "Entrar ficou mais simples no celular",

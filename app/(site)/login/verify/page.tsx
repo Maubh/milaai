@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getTelefone, markVerified, saveTelefone } from "@/lib/onboarding";
-import { digitarCodigo, SEM_CONVITE, shouldShowMissingPhoneNote } from "@/lib/verify-ui";
+import { digitarCodigo, erroDoCaptcha, FALTA_CONFIRMAR, SEM_CONVITE, shouldShowMissingPhoneNote } from "@/lib/verify-ui";
 import { consumirDestinoPosLogin } from "@/lib/pos-login";
 import PedirConvite from "@/components/PedirConvite";
+import TurnstileWidget from "@/components/TurnstileWidget";
 import "../auth.css";
 
 const CODE_LEN = 6;
 const RESEND_SECONDS = 30;
+const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
 export default function VerifyPage() {
   const router = useRouter();
@@ -26,6 +28,10 @@ export default function VerifyPage() {
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const [enviando, setEnviando] = useState(false);
   const [reenviando, setReenviando] = useState(false);
+  // Cada envio pede uma confirmação nova do Turnstile, que só vale uma vez.
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaErro, setCaptchaErro] = useState<string | null>(null);
+  const [captchaVez, setCaptchaVez] = useState(0);
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
   // Trava síncrona: o sexto dígito já envia, e o botão pode ser tocado no mesmo instante.
   const enviandoRef = useRef(false);
@@ -162,15 +168,25 @@ export default function VerifyPage() {
       setErro("Número não encontrado. Volte e informe seu WhatsApp.");
       return;
     }
+    if (SITE_KEY && !captchaToken) {
+      setCaptchaErro(FALTA_CONFIRMAR);
+      return;
+    }
     setReenviando(true);
     setErro(null);
+    setCaptchaErro(null);
     try {
       const res = await fetch("/api/auth/otp/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ phone, captcha: captchaToken }),
       });
       const data = await res.json().catch(() => ({}));
+      const doCaptcha = erroDoCaptcha(data?.detail);
+      if (doCaptcha) {
+        setCaptchaErro(doCaptcha);
+        return;
+      }
       if (res.status === 403 || data?.detail === "not_allowlisted") {
         setErro(SEM_CONVITE);
         return;
@@ -190,6 +206,8 @@ export default function VerifyPage() {
       setErro("Falha de conexão no reenvio.");
     } finally {
       setReenviando(false);
+      setCaptchaToken(null);
+      setCaptchaVez((v) => v + 1);
     }
   }
 
@@ -312,6 +330,24 @@ export default function VerifyPage() {
             </button>
           )}
         </p>
+        {SITE_KEY && telefone && secondsLeft <= 0 ? (
+          <div className="field">
+            <TurnstileWidget
+              key={captchaVez}
+              siteKey={SITE_KEY}
+              onVerify={(token) => {
+                setCaptchaToken(token);
+                setCaptchaErro((aviso) => (aviso === FALTA_CONFIRMAR ? null : aviso));
+              }}
+              onExpire={() => setCaptchaToken(null)}
+            />
+            {captchaErro ? (
+              <p role="alert" className="error">
+                {captchaErro}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </form>
     </div>
   );

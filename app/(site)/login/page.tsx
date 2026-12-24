@@ -13,7 +13,7 @@ import {
 import { saveTelefone } from "@/lib/onboarding";
 import { integrationErrorText } from "@/lib/integration-errors";
 import { esquecerDestinoDoApp, guardarDestinoPosLogin } from "@/lib/pos-login";
-import { SEM_CONVITE } from "@/lib/verify-ui";
+import { erroDoCaptcha, FALTA_CONFIRMAR, SEM_CONVITE } from "@/lib/verify-ui";
 import { mostrarAcimaDoTeclado } from "@/lib/teclado";
 import PedirConvite from "@/components/PedirConvite";
 import TurnstileWidget from "@/components/TurnstileWidget";
@@ -94,7 +94,7 @@ function LoginInner() {
       return;
     }
     if (SITE_KEY && !captchaToken) {
-      setCaptchaErro("Confirme que você não é um robô para continuar.");
+      setCaptchaErro(FALTA_CONFIRMAR);
       // A confirmação fica abaixo do botão: fecha o teclado para ela aparecer.
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       return;
@@ -103,27 +103,6 @@ function LoginInner() {
     setCaptchaErro(null);
     setEnviando(true);
 
-    if (SITE_KEY && captchaToken) {
-      try {
-        const res = await fetch("/api/turnstile", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token: captchaToken }),
-        });
-        const data = await res.json();
-        if (!data?.ok) {
-          setCaptchaErro("A verificação expirou. Confirme novamente que você não é um robô.");
-          renovarCaptcha();
-          setEnviando(false);
-          return;
-        }
-      } catch {
-        setCaptchaErro("Não foi possível verificar. Tente de novo.");
-        setEnviando(false);
-        return;
-      }
-    }
-
     const phone = toInternational(numero, iso);
     saveTelefone(phone);
     let foi = false;
@@ -131,9 +110,14 @@ function LoginInner() {
       const res = await fetch("/api/auth/otp/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
+        body: JSON.stringify({ phone, captcha: captchaToken }),
       });
       const data = await res.json().catch(() => ({}));
+      const doCaptcha = erroDoCaptcha(data?.detail);
+      if (doCaptcha) {
+        setCaptchaErro(doCaptcha);
+        return;
+      }
       if (res.status === 403 || data?.detail === "not_allowlisted") {
         setErro(SEM_CONVITE);
         return;
@@ -279,7 +263,7 @@ function LoginInner() {
               siteKey={SITE_KEY}
               onVerify={(token) => {
                 setCaptchaToken(token);
-                setCaptchaErro(null);
+                setCaptchaErro((aviso) => (aviso === FALTA_CONFIRMAR ? null : aviso));
               }}
               onExpire={() => {
                 setCaptchaToken(null);

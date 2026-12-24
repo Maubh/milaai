@@ -26,6 +26,20 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.63",
+    date: "2026-12-24",
+    title: "A conexão com a Olist se renova sozinha",
+    summary: "Depois de conectar a Olist, você não precisa refazer a conexão todo dia.",
+    changes: [
+      {
+        type: "fix",
+        plan: "pro",
+        title: "Olist conectada por mais tempo",
+        description: "O acesso à Olist vence em poucas horas. Agora a mila renova antes disso, mesmo nos dias em que você não usa. Se mesmo assim a Olist recusar o acesso, a mila pede para você conectar de novo quando for usar.",
+      },
+    ],
+  },
+  {
     version: "0.6.62",
     date: "2026-12-24",
     title: "Avisos do reenvio do código mais fáceis de ver",

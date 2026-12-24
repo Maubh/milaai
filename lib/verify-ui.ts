@@ -19,10 +19,18 @@ export const SEM_CONVITE = "sem_convite";
 /** Ela tocou antes de a verificação terminar. Some quando termina; os outros avisos ficam até o próximo toque. */
 export const FALTA_CONFIRMAR = "Confirme que você não é um robô para continuar.";
 
+const CAPTCHA_EXPIROU = "A verificação expirou. Toque de novo para continuar.";
+const CAPTCHA_FORA = "Não foi possível verificar. Tente de novo em instantes.";
+
+/** O aviso é da confirmação anti-robô, não do código: os dígitos digitados não estão errados. */
+export function avisoDoCaptcha(aviso: string | null): boolean {
+  return aviso === FALTA_CONFIRMAR || aviso === CAPTCHA_EXPIROU || aviso === CAPTCHA_FORA;
+}
+
 /** O servidor não aceitou a confirmação anti-robô (`lib/turnstile.ts`); `null` = a recusa foi outra. */
 export function erroDoCaptcha(detail: unknown): string | null {
-  if (detail === "captcha_required" || detail === "captcha_failed") return "A verificação expirou. Toque de novo para continuar.";
-  if (detail === "captcha_unavailable") return "Não foi possível verificar. Tente de novo em instantes.";
+  if (detail === "captcha_required" || detail === "captcha_failed") return CAPTCHA_EXPIROU;
+  if (detail === "captcha_unavailable") return CAPTCHA_FORA;
   return null;
 }
 

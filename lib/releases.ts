@@ -26,6 +26,20 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.62",
+    date: "2026-12-24",
+    title: "Avisos do reenvio do código mais fáceis de ver",
+    summary: "Ao pedir outro código no celular, o aviso aparece acima dos campos, e não mais atrás do teclado.",
+    changes: [
+      {
+        type: "fix",
+        plan: "all",
+        title: "Aviso ao reenviar o código",
+        description: "Quando falta a verificação anti-robô, o aviso aparece logo acima dos campos do código e o teclado se fecha.",
+      },
+    ],
+  },
+  {
     version: "0.6.61",
     date: "2026-12-24",
     title: "Pedir outro código ficou mais protegido",
@@ -35,7 +49,7 @@ export const RELEASES: readonly Release[] = [
         type: "improvement",
         plan: "all",
         title: "Verificação também ao reenviar o código",
-        description: "Quando você pede outro código, a tela confirma que você não é um robô, como já fazia no primeiro. Assim ninguém consegue disparar códigos para o seu WhatsApp por fora do site.",
+        description: "Quando você pede outro código, a tela confirma que você não é um robô, como já fazia no primeiro. Assim fica mais difícil alguém disparar códigos para o seu WhatsApp por fora do site.",
       },
     ],
   },

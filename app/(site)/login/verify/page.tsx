@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getTelefone, markVerified, saveTelefone } from "@/lib/onboarding";
-import { digitarCodigo, erroDoCaptcha, FALTA_CONFIRMAR, SEM_CONVITE, shouldShowMissingPhoneNote } from "@/lib/verify-ui";
+import { avisoDoCaptcha, digitarCodigo, erroDoCaptcha, FALTA_CONFIRMAR, SEM_CONVITE, shouldShowMissingPhoneNote } from "@/lib/verify-ui";
 import { consumirDestinoPosLogin } from "@/lib/pos-login";
 import PedirConvite from "@/components/PedirConvite";
 import TurnstileWidget from "@/components/TurnstileWidget";
@@ -30,7 +30,6 @@ export default function VerifyPage() {
   const [reenviando, setReenviando] = useState(false);
   // Cada envio pede uma confirmação nova do Turnstile, que só vale uma vez.
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const [captchaErro, setCaptchaErro] = useState<string | null>(null);
   const [captchaVez, setCaptchaVez] = useState(0);
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
   // Trava síncrona: o sexto dígito já envia, e o botão pode ser tocado no mesmo instante.
@@ -55,6 +54,11 @@ export default function VerifyPage() {
     const id = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
     return () => clearTimeout(id);
   }, [secondsLeft]);
+
+  // Em tela pequena, quem rolou até "Reenviar código" não veria o aviso, que fica acima dos campos.
+  useEffect(() => {
+    if (erro) document.getElementById("codigo-erro")?.scrollIntoView({ block: "nearest" });
+  }, [erro]);
 
   /** Mostra o que mudou e, com os seis dígitos, já verifica: no celular o teclado cobre o botão. */
   function aplicar(next: string[], foco: number) {
@@ -169,12 +173,13 @@ export default function VerifyPage() {
       return;
     }
     if (SITE_KEY && !captchaToken) {
-      setCaptchaErro(FALTA_CONFIRMAR);
+      setErro(FALTA_CONFIRMAR);
+      // A confirmação fica abaixo do botão: fecha o teclado para ela aparecer.
+      if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
       return;
     }
     setReenviando(true);
     setErro(null);
-    setCaptchaErro(null);
     try {
       const res = await fetch("/api/auth/otp/start", {
         method: "POST",
@@ -184,7 +189,7 @@ export default function VerifyPage() {
       const data = await res.json().catch(() => ({}));
       const doCaptcha = erroDoCaptcha(data?.detail);
       if (doCaptcha) {
-        setCaptchaErro(doCaptcha);
+        setErro(doCaptcha);
         return;
       }
       if (res.status === 403 || data?.detail === "not_allowlisted") {
@@ -210,6 +215,8 @@ export default function VerifyPage() {
       setCaptchaVez((v) => v + 1);
     }
   }
+
+  const codigoErrado = Boolean(erro) && !avisoDoCaptcha(erro);
 
   return (
     <div className="wrap auth-minimal">
@@ -288,7 +295,7 @@ export default function VerifyPage() {
           <legend className={erro ? "sr-only" : undefined}>Seis dígitos do código</legend>
           {/* No lugar do rótulo: abaixo dos campos, o teclado do celular cobria o aviso. */}
           {erro ? (
-            <p id="codigo-erro" role="alert" className="otp-erro">
+            <p id="codigo-erro" role="alert" className="otp-erro" style={{ scrollMarginTop: "1rem" }}>
               {erro === SEM_CONVITE ? <PedirConvite /> : erro}
             </p>
           ) : null}
@@ -303,8 +310,8 @@ export default function VerifyPage() {
                 inputMode="numeric"
                 autoComplete={i === 0 ? "one-time-code" : "off"}
                 aria-label={`Dígito ${i + 1} de 6`}
-                aria-invalid={erro ? true : undefined}
-                aria-describedby={erro ? "codigo-erro" : undefined}
+                aria-invalid={codigoErrado ? true : undefined}
+                aria-describedby={codigoErrado ? "codigo-erro" : undefined}
                 value={d}
                 disabled={!telefone}
                 onChange={(e) => setDigit(i, e.target.value)}
@@ -337,15 +344,10 @@ export default function VerifyPage() {
               siteKey={SITE_KEY}
               onVerify={(token) => {
                 setCaptchaToken(token);
-                setCaptchaErro((aviso) => (aviso === FALTA_CONFIRMAR ? null : aviso));
+                setErro((aviso) => (aviso === FALTA_CONFIRMAR ? null : aviso));
               }}
               onExpire={() => setCaptchaToken(null)}
             />
-            {captchaErro ? (
-              <p role="alert" className="error">
-                {captchaErro}
-              </p>
-            ) : null}
           </div>
         ) : null}
       </form>

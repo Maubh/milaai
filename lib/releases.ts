@@ -26,6 +26,32 @@ export type Release = {
 // Newest first. Preserve published entries when adding the next release.
 export const RELEASES: readonly Release[] = [
   {
+    version: "0.6.60",
+    date: "2026-12-23",
+    title: "Entrar ficou mais simples no celular",
+    summary: "O código confere sozinho quando você digita o último número, e errar não trava mais a tela.",
+    changes: [
+      {
+        type: "fix",
+        plan: "all",
+        title: "Errou o código? É só digitar de novo",
+        description: "Antes, depois de um código errado, os números antigos ficavam na tela e era preciso apagar um por um. Agora os campos ficam vazios e você digita o certo direto.",
+      },
+      {
+        type: "improvement",
+        plan: "all",
+        title: "Menos toques para entrar",
+        description: "Ao digitar o sexto número do código, a mila já confere, sem precisar tocar no botão. E o teclado do celular não cobre mais o botão de continuar.",
+      },
+      {
+        type: "improvement",
+        plan: "all",
+        title: "Onde pedir o convite",
+        description: "Se o seu número ainda não tem acesso, a tela mostra onde pedir o convite: no Instagram da mila, @usemila.ai.",
+      },
+    ],
+  },
+  {
     version: "0.6.59",
     date: "2026-12-23",
     // O app de conversas ainda está em teste fechado: no site sozinho, nada mudou de visível.

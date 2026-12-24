@@ -30,7 +30,6 @@ export default function VerifyPage() {
   const [reenviando, setReenviando] = useState(false);
   // Cada envio pede uma confirmação nova do Turnstile, que só vale uma vez.
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const [captchaErro, setCaptchaErro] = useState<string | null>(null);
   const [captchaVez, setCaptchaVez] = useState(0);
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
   // Trava síncrona: o sexto dígito já envia, e o botão pode ser tocado no mesmo instante.
@@ -169,12 +168,13 @@ export default function VerifyPage() {
       return;
     }
     if (SITE_KEY && !captchaToken) {
-      setCaptchaErro(FALTA_CONFIRMAR);
+      setErro(FALTA_CONFIRMAR);
+      // A confirmação fica abaixo do botão: fecha o teclado para ela aparecer.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       return;
     }
     setReenviando(true);
     setErro(null);
-    setCaptchaErro(null);
     try {
       const res = await fetch("/api/auth/otp/start", {
         method: "POST",
@@ -184,7 +184,7 @@ export default function VerifyPage() {
       const data = await res.json().catch(() => ({}));
       const doCaptcha = erroDoCaptcha(data?.detail);
       if (doCaptcha) {
-        setCaptchaErro(doCaptcha);
+        setErro(doCaptcha);
         return;
       }
       if (res.status === 403 || data?.detail === "not_allowlisted") {
@@ -337,15 +337,10 @@ export default function VerifyPage() {
               siteKey={SITE_KEY}
               onVerify={(token) => {
                 setCaptchaToken(token);
-                setCaptchaErro((aviso) => (aviso === FALTA_CONFIRMAR ? null : aviso));
+                setErro((aviso) => (aviso === FALTA_CONFIRMAR ? null : aviso));
               }}
               onExpire={() => setCaptchaToken(null)}
             />
-            {captchaErro ? (
-              <p role="alert" className="error">
-                {captchaErro}
-              </p>
-            ) : null}
           </div>
         ) : null}
       </form>

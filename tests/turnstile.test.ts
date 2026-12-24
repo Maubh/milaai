@@ -56,6 +56,14 @@ test("anti-robô: a rota confere antes de mandar o código, e as duas telas mand
   }
 });
 
+test("anti-robô: no reenvio, o aviso fica acima dos campos, onde o teclado não cobre", () => {
+  const fonte = readFileSync(new URL("../app/(site)/login/verify/page.tsx", import.meta.url), "utf8");
+  assert.match(fonte, /setErro\(FALTA_CONFIRMAR\);[^}]*activeElement\.blur\(\)/);
+  assert.match(fonte, /setErro\(doCaptcha\)/);
+  assert.ok(fonte.indexOf('id="codigo-erro"') < fonte.indexOf('className="otp-row"'));
+  assert.equal(fonte.split('role="alert"').length - 1, 1);
+});
+
 test("anti-robô: cada recusa vira um aviso; as outras seguem o caminho delas", () => {
   assert.match(erroDoCaptcha("captcha_failed")!, /Toque de novo/);
   assert.equal(erroDoCaptcha("captcha_required"), erroDoCaptcha("captcha_failed"));

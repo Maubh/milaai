@@ -2096,7 +2096,7 @@ test("legal: implementação OAuth é exatamente a versão revisada", (t) => {
  * páginas. Alteração exige revisar o entorno, não apenas regenerar a copy. */
 const ENTORNO_REVISADO: Record<string, string> = {
   "app/(site)/layout.tsx": "6393d0b33263d81d17f9c1ab2513fe4c87f463a552298672c46c365780707b58",
-  "app/(site)/login/auth.css": "b99982df878b75065e098992d900d8b8412b0b5921aa860fba66a8e45b76342c",
+  "app/(site)/login/auth.css": "65d72bc7b7122c24aee6114342fa937fa2e0fddb8c8377dc07b300bd5eb3d3a9",
   "app/globals.css": "84e3d5f415c9a5ae300726302eae47d7980ea67ca288d9c560531429d5497262",
   "app/layout.tsx": "813ab8bb4dca69c6e268fb81b0fe7c4c4283a12f24a47b56781f54dcfbf0da4f",
   "app/site.css": "276948370cd787f0cd31164f0b3417ac5d8b06d8d1d04719cff3c90fcfe0cfb2",

@@ -171,3 +171,8 @@
 @media (max-width: 900px) {
   .auth-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* No celular, o teclado faz a página subir: a barra sobe junto, em vez de cobrir o número. */
+@media (max-width: 900px) {
+  .site-shell:has(.auth-minimal) .sh { position: static; }
+}

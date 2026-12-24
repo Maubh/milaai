@@ -8,6 +8,8 @@
 .link-btn { background: none; border: none; padding: 0; color: var(--wine); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
 .auth-consent { font-size: 0.85rem; color: rgba(30, 43, 40, 0.68); margin: 0; max-width: none; }
 .auth-consent a { color: var(--wine); text-decoration: underline; text-underline-offset: 3px; }
+.auth-minimal-form .error a,
+.otp-erro a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .phone-row {
   display: flex;
   align-items: stretch;
@@ -118,6 +120,7 @@
 .auth-prereq a { color: var(--wine); font-weight: 700; }
 .otp-fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
 .otp-fieldset legend { font-size: 0.85rem; font-weight: 650; margin-bottom: 0.5rem; }
+.otp-erro { font-size: 0.85rem; font-weight: 650; margin: 0 0 0.5rem; color: #8d2233; }
 .otp-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; min-width: 0; }
 .otp-row input {
   width: 100%;

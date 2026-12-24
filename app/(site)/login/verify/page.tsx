@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getTelefone, markVerified, saveTelefone } from "@/lib/onboarding";
-import { shouldShowMissingPhoneNote } from "@/lib/verify-ui";
+import { digitarCodigo, SEM_CONVITE, shouldShowMissingPhoneNote } from "@/lib/verify-ui";
 import { consumirDestinoPosLogin } from "@/lib/pos-login";
+import PedirConvite from "@/components/PedirConvite";
 import "../auth.css";
 
 const CODE_LEN = 6;
@@ -26,6 +27,8 @@ export default function VerifyPage() {
   const [enviando, setEnviando] = useState(false);
   const [reenviando, setReenviando] = useState(false);
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
+  // Trava síncrona: o sexto dígito já envia, e o botão pode ser tocado no mesmo instante.
+  const enviandoRef = useRef(false);
 
   useEffect(() => {
     let t = getTelefone();
@@ -47,20 +50,35 @@ export default function VerifyPage() {
     return () => clearTimeout(id);
   }, [secondsLeft]);
 
-  function setDigit(index: number, raw: string) {
-    const d = raw.replace(/\D/g, "").slice(-1);
-    setDigits((prev) => {
-      const next = [...prev];
-      next[index] = d;
-      return next;
-    });
+  /** Mostra o que mudou e, com os seis dígitos, já verifica: no celular o teclado cobre o botão. */
+  function aplicar(next: string[], foco: number) {
+    setDigits(next);
     setErro(null);
-    if (d && index < CODE_LEN - 1) inputsRef.current[index + 1]?.focus();
+    inputsRef.current[foco]?.focus();
+    if (next.every(Boolean)) void verificar(next.join(""));
+  }
+
+  function setDigit(index: number, raw: string) {
+    if (enviandoRef.current) return;
+    const { digits: next, foco } = digitarCodigo(digits, index, raw);
+    aplicar(next, foco);
+  }
+
+  /** O código não serve mais: campos vazios e cursor no primeiro, para digitar outro direto. */
+  function recusar(mensagem: string) {
+    setErro(mensagem);
+    setDigits(Array(CODE_LEN).fill(""));
+    inputsRef.current[0]?.focus();
   }
 
   function onKeyDown(index: number, e: React.KeyboardEvent) {
     if (e.key === "Backspace" && !digits[index] && index > 0) {
       inputsRef.current[index - 1]?.focus();
+    }
+    // O mesmo dígito por cima dele mesmo não muda o campo, e o navegador não avisa: só segue adiante.
+    if (e.key === digits[index] && e.key.length === 1) {
+      e.preventDefault();
+      setDigit(index, e.key);
     }
   }
 
@@ -68,14 +86,17 @@ export default function VerifyPage() {
     const nums = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, CODE_LEN).split("");
     if (!nums.length) return;
     e.preventDefault();
-    setDigits(Array.from({ length: CODE_LEN }, (_, i) => nums[i] ?? ""));
-    setErro(null);
-    inputsRef.current[Math.min(nums.length, CODE_LEN - 1)]?.focus();
+    if (enviandoRef.current) return;
+    aplicar(Array.from({ length: CODE_LEN }, (_, i) => nums[i] ?? ""), Math.min(nums.length, CODE_LEN - 1));
   }
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    const code = digits.join("");
+    void verificar(digits.join(""));
+  }
+
+  async function verificar(code: string) {
+    if (enviandoRef.current) return;
     if (code.length !== CODE_LEN) {
       setErro("Digite os 6 dígitos do código.");
       return;
@@ -85,8 +106,13 @@ export default function VerifyPage() {
       setErro("Número não encontrado. Volte e informe seu WhatsApp.");
       return;
     }
+    enviandoRef.current = true;
     setEnviando(true);
     setErro(null);
+    const liberar = () => {
+      enviandoRef.current = false;
+      setEnviando(false);
+    };
     try {
       const res = await fetch("/api/auth/otp/verify", {
         method: "POST",
@@ -95,23 +121,23 @@ export default function VerifyPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 400 && data?.detail === "expired") {
-        setErro("Código expirado. Peça um novo.");
-        setEnviando(false);
+        recusar("Código expirado. Peça um novo.");
+        liberar();
         return;
       }
       if (res.status === 400 && data?.detail === "mismatch") {
-        setErro("Código incorreto. Confira e tente de novo.");
-        setEnviando(false);
+        recusar("Código incorreto. Confira e tente de novo.");
+        liberar();
         return;
       }
       if (res.status === 429) {
-        setErro("Muitas tentativas. Peça um novo código.");
-        setEnviando(false);
+        recusar("Muitas tentativas. Peça um novo código.");
+        liberar();
         return;
       }
       if (!res.ok || data?.ok === false) {
         setErro("Não foi possível verificar. Tente de novo.");
-        setEnviando(false);
+        liberar();
         return;
       }
       markVerified({
@@ -126,7 +152,7 @@ export default function VerifyPage() {
       return;
     } catch {
       setErro("Falha de conexão. Tente de novo.");
-      setEnviando(false);
+      liberar();
     }
   }
 
@@ -146,7 +172,7 @@ export default function VerifyPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 403 || data?.detail === "not_allowlisted") {
-        setErro("Acesso piloto. Peça um convite para entrar agora.");
+        setErro(SEM_CONVITE);
         return;
       }
       if (res.status === 429) {
@@ -241,7 +267,13 @@ export default function VerifyPage() {
       ) : null}
       <form className="auth-minimal-form" onSubmit={submit} aria-label="Verificar código">
         <fieldset className="otp-fieldset" onPaste={onPaste} disabled={!telefone}>
-          <legend>Seis dígitos do código</legend>
+          <legend className={erro ? "sr-only" : undefined}>Seis dígitos do código</legend>
+          {/* No lugar do rótulo: abaixo dos campos, o teclado do celular cobria o aviso. */}
+          {erro ? (
+            <p role="alert" className="otp-erro">
+              {erro === SEM_CONVITE ? <PedirConvite /> : erro}
+            </p>
+          ) : null}
           <div className="otp-row">
             {digits.map((d, i) => (
               <input
@@ -253,20 +285,15 @@ export default function VerifyPage() {
                 inputMode="numeric"
                 autoComplete={i === 0 ? "one-time-code" : "off"}
                 aria-label={`Dígito ${i + 1} de 6`}
-                maxLength={1}
                 value={d}
                 disabled={!telefone}
                 onChange={(e) => setDigit(i, e.target.value)}
                 onKeyDown={(e) => onKeyDown(i, e)}
+                onFocus={(e) => e.currentTarget.select()}
               />
             ))}
           </div>
         </fieldset>
-        {erro ? (
-          <p role="alert" className="calc-error">
-            {erro}
-          </p>
-        ) : null}
         <button
           type="submit"
           className="btn btn-plum auth-minimal-cta"

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -13,6 +13,9 @@ import {
 import { saveTelefone } from "@/lib/onboarding";
 import { integrationErrorText } from "@/lib/integration-errors";
 import { esquecerDestinoDoApp, guardarDestinoPosLogin } from "@/lib/pos-login";
+import { SEM_CONVITE } from "@/lib/verify-ui";
+import { mostrarAcimaDoTeclado } from "@/lib/teclado";
+import PedirConvite from "@/components/PedirConvite";
 import TurnstileWidget from "@/components/TurnstileWidget";
 import "./auth.css";
 
@@ -25,9 +28,10 @@ function LoginInner() {
   const [numero, setNumero] = useState("");
   const [busca, setBusca] = useState("");
   const [listaAberta, setListaAberta] = useState(false);
-  const [captchaOk, setCaptchaOk] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaErro, setCaptchaErro] = useState<string | null>(null);
+  // Cada confirmação do Turnstile vale uma vez: depois de usada sem entrar, pede outra.
+  const [captchaVez, setCaptchaVez] = useState(0);
   const [enviando, setEnviando] = useState(false);
   const [canGoToVerify, setCanGoToVerify] = useState(false);
 
@@ -49,6 +53,18 @@ function LoginInner() {
     else if (erroParam === "sessao_expirada") guardarDestinoPosLogin("/workspace/integracoes");
   }, [destinoParam, erroParam]);
 
+  // O teclado abriu: o botão continua à vista.
+  const botaoRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const tela = window.visualViewport;
+    if (!tela) return;
+    const mostrarBotao = () => {
+      if (document.activeElement?.id === "login-tel") mostrarAcimaDoTeclado(botaoRef.current);
+    };
+    tela.addEventListener("resize", mostrarBotao);
+    return () => tela.removeEventListener("resize", mostrarBotao);
+  }, []);
+
   const pais = findCountry(iso);
   const filtrados = useMemo(() => {
     const q = busca.trim().toLowerCase();
@@ -66,6 +82,11 @@ function LoginInner() {
     setBusca("");
   }
 
+  function renovarCaptcha() {
+    setCaptchaToken(null);
+    setCaptchaVez((v) => v + 1);
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!isValidNationalNumber(numero, iso)) {
@@ -74,6 +95,8 @@ function LoginInner() {
     }
     if (SITE_KEY && !captchaToken) {
       setCaptchaErro("Confirme que você não é um robô para continuar.");
+      // A confirmação fica abaixo do botão: fecha o teclado para ela aparecer.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       return;
     }
     setErro(null);
@@ -90,8 +113,7 @@ function LoginInner() {
         const data = await res.json();
         if (!data?.ok) {
           setCaptchaErro("A verificação expirou. Confirme novamente que você não é um robô.");
-          setCaptchaOk(false);
-          setCaptchaToken(null);
+          renovarCaptcha();
           setEnviando(false);
           return;
         }
@@ -104,6 +126,7 @@ function LoginInner() {
 
     const phone = toInternational(numero, iso);
     saveTelefone(phone);
+    let foi = false;
     try {
       const res = await fetch("/api/auth/otp/start", {
         method: "POST",
@@ -112,7 +135,7 @@ function LoginInner() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 403 || data?.detail === "not_allowlisted") {
-        setErro("Acesso piloto. Peça um convite para entrar agora.");
+        setErro(SEM_CONVITE);
         return;
       }
       if (res.status === 429) {
@@ -124,11 +147,13 @@ function LoginInner() {
         setErro("Não foi possível enviar o código. Tente de novo em instantes.");
         return;
       }
+      foi = true;
       router.push("/login/verify");
     } catch {
       setErro("Falha de conexão. Verifique a internet e tente de novo.");
     } finally {
       setEnviando(false);
+      if (!foi) renovarCaptcha();
     }
   }
 
@@ -213,7 +238,7 @@ function LoginInner() {
           {erro ? (
             <>
               <p id="login-tel-erro" role="alert" className="error">
-                {erro}
+                {erro === SEM_CONVITE ? <PedirConvite /> : erro}
               </p>
               {canGoToVerify ? (
                 <div style={{ marginTop: "0.75rem" }}>
@@ -238,17 +263,25 @@ function LoginInner() {
           <Link href="/termos">Termos de uso</Link> e a{" "}
           <Link href="/privacidade">Política de privacidade</Link> da <span className="mila-highlight">mila</span>.
         </p>
+        {/* O aceite vem antes do botão; a verificação anti-robô, depois, para o botão caber acima do teclado. */}
+        <button
+          ref={botaoRef}
+          type="submit"
+          className="btn btn-plum auth-minimal-cta"
+          disabled={enviando}
+        >
+          {enviando ? "Enviando código…" : "Continuar para o WhatsApp"}
+        </button>
         {SITE_KEY ? (
           <div className="field">
             <TurnstileWidget
+              key={captchaVez}
               siteKey={SITE_KEY}
               onVerify={(token) => {
-                setCaptchaOk(true);
                 setCaptchaToken(token);
                 setCaptchaErro(null);
               }}
               onExpire={() => {
-                setCaptchaOk(false);
                 setCaptchaToken(null);
               }}
             />
@@ -259,13 +292,6 @@ function LoginInner() {
             ) : null}
           </div>
         ) : null}
-        <button
-          type="submit"
-          className="btn btn-plum auth-minimal-cta"
-          disabled={enviando || (!!SITE_KEY && !captchaOk)}
-        >
-          {enviando ? "Enviando código…" : "Continuar para o WhatsApp"}
-        </button>
       </form>
       {process.env.NODE_ENV === "development" ? (
         <div style={{ marginTop: "1.5rem", padding: "1.2rem", borderRadius: "10px", background: "#f0fdf4", border: "1px solid #bbf7d0", textAlign: "center" }}>
